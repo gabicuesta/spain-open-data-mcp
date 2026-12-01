@@ -14,13 +14,13 @@ classifiers = [
 ]
 dependencies = [
   "mcp>=2.3,<3",
-  "httpx>=0.28.1,<1",
-  "pydantic>=2.14.1,<3",
+  "httpx>=0.29.0,<1",
+  "pydantic>=2.14.4,<3",
   "tzdata; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=9.1.1", "pytest-asyncio>=1.4.0", "ruff>=0.17.0"]
+dev = ["pytest>=9.2.0", "pytest-asyncio>=1.5.0", "ruff>=0.17.6"]
 
 [project.scripts]
 spain-open-data-mcp = "spain_open_data_mcp.server:main"
