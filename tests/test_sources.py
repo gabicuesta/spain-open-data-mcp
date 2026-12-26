@@ -38,6 +38,18 @@ async def test_get_table_parses_dates_secret_values_and_sorts(router, make_fetch
     assert router.requests[0].url.params["nult"] == "2"
 
 
+@pytest.mark.parametrize(
+    ("epoch_ms", "expected"),
+    [
+        (1735686000000, "2025-01-01"),  # winter: 2024-12-31T23:00Z is midnight in Madrid
+        (1756677600000, "2025-09-01"),  # summer: 2025-08-31T22:00Z is midnight in Madrid
+        (None, ""),
+    ],
+)
+def test_ine_dates_are_the_period_start_in_madrid(epoch_ms, expected):
+    assert ine._to_iso(epoch_ms) == expected
+
+
 async def test_get_table_filter_by_series_name(router, make_fetcher):
     router.add("/DATOS_TABLA/50902", "ine_table.json")
     series = await ine.get_table(make_fetcher(), 50902, query="variacion anual")

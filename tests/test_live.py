@@ -8,7 +8,7 @@ from datetime import date, timedelta
 import pytest
 
 from spain_open_data_mcp import boe, catastro, ine
-from spain_open_data_mcp.http import JsonFetcher, build_client
+from spain_open_data_mcp.http import JsonFetcher, UpstreamError, build_client
 
 pytestmark = pytest.mark.live
 
@@ -26,11 +26,17 @@ async def test_ine_live(fetcher):
 
 
 async def test_boe_live(fetcher):
-    day = date.today()
-    while day.weekday() == 6:  # no BOE on Sundays
-        day -= timedelta(days=1)
-    summary = await boe.daily_summary(fetcher, day, limit=5)
-    assert summary.total_items > 0
+    # Start from yesterday: today's issue may not be out yet when CI runs. Skip back over days without BOE.
+    for days_back in range(1, 6):
+        try:
+            summary = await boe.daily_summary(fetcher, date.today() - timedelta(days=days_back), limit=5)
+        except UpstreamError as exc:
+            if "404" not in str(exc):
+                raise
+            continue
+        assert summary.total_items > 0
+        return
+    pytest.fail("BOE: no summary found in the last 5 days")
 
 
 async def test_catastro_live(fetcher):

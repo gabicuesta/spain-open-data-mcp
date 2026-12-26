@@ -6,7 +6,7 @@ Docs: https://www.ine.es/dyngs/DataLab/manual.html?cid=45
 from __future__ import annotations
 
 import unicodedata
-from datetime import UTC, datetime
+from datetime import datetime, timedelta, timezone
 
 from pydantic import BaseModel, Field
 
@@ -14,6 +14,10 @@ from .http import JsonFetcher, UpstreamError
 
 BASE_URL = "https://servicios.ine.es/wstempus/js/ES"
 SOURCE = "INE"
+
+# INE timestamps are midnight in Madrid (UTC+1 in winter, UTC+2 in summer), so reading them in UTC
+# lands on the previous day. UTC+2 gives the right date in both cases and needs no time zone database.
+_INE_TZ = timezone(timedelta(hours=2))
 
 
 class Operation(BaseModel):
@@ -50,7 +54,7 @@ def _normalise(text: str) -> str:
 def _to_iso(epoch_ms: int | float | None) -> str:
     if epoch_ms is None:
         return ""
-    return datetime.fromtimestamp(epoch_ms / 1000, tz=UTC).date().isoformat()
+    return datetime.fromtimestamp(epoch_ms / 1000, tz=_INE_TZ).date().isoformat()
 
 
 def _parse_series(raw: dict) -> Series:
